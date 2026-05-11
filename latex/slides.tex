@@ -1,0 +1,453 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=3cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{1.25cm}
+\onehalfspacing
+
+% imagem com fallback caso o PNG ainda não exista
+\newcommand{\fig}[3][\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#2}{%
+      \includegraphics[width=#1]{#2}%
+    }{%
+      \fbox{\parbox{#1}{\centering\vspace{1.5cm}%
+        \textcolor{gray}{\small\itshape[#2 — rode o notebook para gerar]}%
+      \vspace{1.5cm}}}%
+    }
+    \caption{#3}
+  \end{figure}%
+}
+
+% ── Capa ─────────────────────────────────────────────────────────────────────
+\title{%
+  \IfFileExists{logo_ifce.png}{%
+    \includegraphics[width=4cm]{logo_ifce.png}\\[0.8cm]
+  }{%
+    \large INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DO CEARÁ\\
+  }%
+  \large IFCE --- Campus Fortaleza\\[1cm]
+  \Large\bfseries Fatores que Influenciam o Aumento do Preço\\
+  da Gasolina no Brasil (2019--2024):\\
+  Uma Análise Estatística
+}
+\author{
+  Luan Kaio Silveira \and
+  Gustavo de Abreu Herculano \and
+  Ryan Alencar
+}
+\date{%
+  Probabilidade e Estatística\\
+  Prof.\ Valberto Feitosa\\[0.5em]
+  Fortaleza, maio de 2026
+}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\tableofcontents
+\newpage
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introdução}
+
+O preço da gasolina é uma das variáveis mais sensíveis da economia brasileira,
+com impacto direto no IPCA, no custo do frete e no orçamento das famílias.
+Entre 2019 e 2024, o Brasil atravessou eventos de grande magnitude --- a pandemia
+de COVID-19, a guerra na Ucrânia e a mudança na política de preços da Petrobras
+--- que produziram oscilações expressivas no valor do combustível.
+
+\textbf{Pergunta de pesquisa:} Quais são os principais fatores que explicam
+o aumento do preço da gasolina no Brasil entre 2019 e 2024, e qual a força da
+influência de cada um?
+
+Os fatores investigados são: o preço do petróleo Brent (matéria-prima), o câmbio
+dólar/real (a gasolina é cotada em dólares), a carga tributária (ICMS, CIDE,
+PIS/COFINS) e a variação regional.
+
+\subsection*{Variáveis analisadas}
+
+\textbf{Petróleo Brent} é o tipo de petróleo bruto extraído do Mar do Norte e
+utilizado como referência internacional de preços. Sua cotação, expressa em
+dólares por barril, define o custo da matéria-prima antes de qualquer refino ou
+tributação. Quando o Brent sobe no mercado internacional, o custo de produção da
+gasolina aumenta na mesma proporção, independentemente de fatores domésticos.
+
+\textbf{Câmbio PTAX} é a taxa de câmbio oficial calculada e divulgada pelo Banco
+Central do Brasil, obtida pela média ponderada das operações do mercado interbancário
+ao longo do dia. Como o petróleo é negociado globalmente em dólares, o câmbio age
+como um multiplicador: mesmo que o Brent não mude em dólares, uma desvalorização
+do real encarece automaticamente a gasolina para o consumidor brasileiro.
+
+\textbf{Preço ao consumidor (ANP)} é o preço médio da gasolina comum nos postos de
+combustíveis, coletado semanalmente pela Agência Nacional do Petróleo, Gás Natural
+e Biocombustíveis (ANP) em uma amostra de municípios de todo o Brasil. É a variável
+dependente desta análise --- o resultado final da cadeia que começa no barril de
+petróleo e termina na bomba do posto.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Hipóteses}
+
+Foram formuladas cinco hipóteses testáveis:
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{>{\bfseries}cp{11cm}}
+    \toprule
+    \# & Hipótese \\
+    \midrule
+    H1 & O preço da gasolina sobe junto com o \textbf{petróleo Brent} \\
+    H2 & O preço da gasolina sobe quando o \textbf{dólar se valoriza} frente ao real \\
+    H3 & Existem \textbf{diferenças regionais} sistemáticas no preço (N, NE, CO, SE, S) \\
+    H4 & \textbf{Eventos macroeconômicos} alteram o patamar médio dos preços \\
+    H5 & O \textbf{câmbio tem mais peso individual} que o Brent
+         (pois o Brent já é cotado em dólares) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Hipóteses de pesquisa}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Dados e Metodologia}
+
+\subsection{Fontes de dados}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Variável} & \textbf{Unidade} & \textbf{Fonte} & \textbf{Frequência} \\
+    \midrule
+    Preço gasolina comum & R\$/litro     & ANP (\texttt{gov.br/anp})     & Mensal \\
+    Petróleo Brent       & US\$/barril   & EIA via IPEAData              & Diária $\to$ mensal \\
+    Câmbio PTAX venda    & R\$/US\$      & Banco Central --- API SGS     & Diária $\to$ mensal \\
+    Carga tributária     & ---           & Petrobras / Confaz            & Anual (referência) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Variáveis, unidades e fontes de dados}
+\end{table}
+
+Todas as séries foram obtidas via API pública e abrangem o período de
+janeiro de 2019 a dezembro de 2024. Os dados diários de Brent e câmbio
+foram agregados em médias mensais, resultando em 62 meses de dados após
+a consolidação das três séries.\footnote{Dez meses não constam nos arquivos
+originais da ANP: seis por erro de codificação no arquivo 2021-S2 (jul--dez/2021),
+um por erro de codificação em set/2022, dois por ausência no servidor (out--nov/2022)
+e um por lacuna na coleta da ANP em set/2020.}
+
+\subsection{Metodologia}
+
+O processamento e a análise foram realizados em Python com as bibliotecas
+\textit{pandas}, \textit{matplotlib} e \textit{seaborn}. As etapas seguidas foram:
+
+\begin{enumerate}
+  \item \textbf{Coleta} --- download dos dados via APIs públicas com retry automático;
+  \item \textbf{Limpeza e consolidação} --- padronização de encoding, separador e decimal;
+        unificação em série mensal nacional;
+  \item \textbf{Estatística descritiva} --- média, mediana, moda, desvio-padrão,
+        variância, Q1, Q3, amplitude, mínimo e máximo;
+  \item \textbf{Visualizações} --- gráfico de linha, boxplot, histograma e dispersão;
+  \item \textbf{Medidas de associação} --- Correlação de Pearson ($r$) e
+        Coeficiente de determinação ($R^2$);
+  \item \textbf{Comparação entre grupos} --- por período macroeconômico e por região.
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Estatística Descritiva}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Medida} & \textbf{Gasolina (R\$/L)} & \textbf{Brent (US\$/bbl)} & \textbf{Câmbio (R\$/US\$)} \\
+    \midrule
+    Média           & 5,29  & 72,76  & 4,95  \\
+    Mediana         & 5,44  & 74,18  & 5,06  \\
+    Moda$^*$        & 3,85  & 18,47  & 3,72  \\
+    Desvio-padrão   & 0,88  & 20,83  & 0,59  \\
+    Variância       & 0,77  & 433,88 & 0,35  \\
+    Q1              & 4,47  & 62,92  & 4,81  \\
+    Q3              & 5,84  & 83,25  & 5,37  \\
+    Mínimo          & 3,85  & 18,47  & 3,72  \\
+    Máximo          & 7,29  & 122,71 & 6,10  \\
+    Amplitude       & 3,44  & 104,24 & 2,37  \\
+    \bottomrule
+  \end{tabular}
+  \caption{Resumo das medidas descritivas (jan/2019 -- dez/2024, $n = 62$ meses).
+  $^*$Para séries contínuas mensais com valores únicos por período, a moda
+  coincide com o valor de menor frequência relativa; seu uso é apenas formal.}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Análise Temporal}
+
+\subsection{Evolução do preço da gasolina}
+
+\fig{fig_gasolina.png}{Evolução mensal do preço médio da gasolina comum no Brasil
+(2019--2024), com marcos históricos: pandemia de COVID-19, guerra na Ucrânia e
+nova política de preços da Petrobras.}
+
+O preço saiu de R\$\,4,32/L em janeiro de 2019, atingiu o pico de
+R\$\,7,29/L em maio de 2022 e encerrou 2024 em torno de R\$\,6,14/L ---
+uma variação acumulada de \textbf{+42,2\%} no período.
+
+\subsection{Brent e câmbio no mesmo período}
+
+\fig{fig_brent_cambio.png}{Evolução do petróleo Brent (US\$/barril) e do câmbio
+PTAX (R\$/US\$) no período 2019--2024 (eixo duplo).}
+
+\subsection{Comparação das três séries normalizadas}
+
+\fig{fig_comparado.png}{As três séries normalizadas com base 100 em janeiro de 2019,
+permitindo comparar a intensidade relativa de cada variação.}
+
+Com base 100 em janeiro de 2019, observa-se que o Brent apresentou maior
+volatilidade (chegou a cair abaixo de 40 na pandemia e subiu acima de 200
+em 2022), enquanto o câmbio teve trajetória de alta mais constante.
+A gasolina seguiu trajetória intermediária, com comportamento visualmente
+mais próximo do câmbio.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Distribuição das Variáveis}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \IfFileExists{fig_boxplots.png}{%
+      \includegraphics[width=\linewidth]{fig_boxplots.png}%
+    }{%
+      \fbox{\parbox{\linewidth}{\centering\vspace{1.2cm}%
+        \textcolor{gray}{\small\itshape[fig\_boxplots.png]}%
+      \vspace{1.2cm}}}%
+    }
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \IfFileExists{fig_histogramas.png}{%
+      \includegraphics[width=\linewidth]{fig_histogramas.png}%
+    }{%
+      \fbox{\parbox{\linewidth}{\centering\vspace{1.2cm}%
+        \textcolor{gray}{\small\itshape[fig\_histogramas.png]}%
+      \vspace{1.2cm}}}%
+    }
+  \end{minipage}
+  \caption{Boxplots (esq.) e histogramas (dir.) das três variáveis principais.}
+\end{figure}
+
+Os boxplots evidenciam assimetria à direita na gasolina e no Brent ---
+reflexo dos picos de 2022 --- e distribuição mais concentrada no câmbio.
+O Brent apresenta outlier inferior correspondente à queda histórica de
+abril de 2020 (US\$\,18,47/barril).
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Correlação e Regressão}
+
+\subsection{Gasolina \texorpdfstring{$\times$}{x} Brent em reais --- H1}
+
+\fig{fig_scatter_brent.png}{Dispersão entre o preço da gasolina (R\$/L) e o Brent
+convertido para reais (US\$/bbl $\times$ câmbio PTAX), com reta de regressão linear
+e coeficientes $r$ e $R^2$.}
+
+O coeficiente de correlação de Pearson entre a gasolina e o Brent em reais é
+$r = 0{,}92$, com coeficiente de determinação $R^2 = 0{,}84$: o Brent em reais
+explica \textbf{84\%} da variação do preço ao consumidor.
+
+\subsection{Gasolina \texorpdfstring{$\times$}{x} Câmbio --- H2}
+
+\fig{fig_scatter_cambio.png}{Dispersão entre o preço da gasolina (R\$/L) e o câmbio
+PTAX (R\$/US\$), com reta de regressão linear e coeficientes $r$ e $R^2$.}
+
+Para o câmbio isolado, $r = 0{,}41$ e $R^2 = 0{,}17$: o câmbio sozinho explica
+apenas \textbf{17\%} da variação --- correlação positiva, porém fraca isoladamente.
+
+\subsection{Comparação dos \texorpdfstring{$R^2$}{R²} --- H5}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.54\textwidth}
+    \IfFileExists{fig_r2.png}{%
+      \includegraphics[width=\linewidth]{fig_r2.png}%
+    }{%
+      \fbox{\parbox{\linewidth}{\centering\vspace{1.2cm}%
+        \textcolor{gray}{\small\itshape[fig\_r2.png]}%
+      \vspace{1.2cm}}}%
+    }
+  \end{minipage}\hfill
+  \begin{minipage}{0.43\textwidth}
+    \IfFileExists{fig_correlacao.png}{%
+      \includegraphics[width=\linewidth]{fig_correlacao.png}%
+    }{%
+      \fbox{\parbox{\linewidth}{\centering\vspace{1.2cm}%
+        \textcolor{gray}{\small\itshape[fig\_correlacao.png]}%
+      \vspace{1.2cm}}}%
+    }
+  \end{minipage}
+  \caption{Comparação dos $R^2$ individuais (esq.) e matriz de correlação de Pearson (dir.).}
+\end{figure}
+
+A comparação dos $R^2$ revela que o Brent em dólares isolado ($R^2 = 0{,}72$)
+já supera o câmbio isolado ($R^2 = 0{,}17$), contrariando a H5. A conversão
+do Brent para reais eleva o $R^2$ para $0{,}84$, confirmando que câmbio e Brent
+em conjunto são os principais determinantes do preço ao consumidor.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Comparação por Período Macroeconômico --- H4}
+
+\fig{fig_periodos.png}{Boxplot do preço da gasolina separado por período
+macroeconômico.}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Período} & \textbf{Média (R\$/L)} & \textbf{Desvio-padrão} & \textbf{$n$} \\
+    \midrule
+    Pré-pandemia (2019)                & 4,42 & 0,10 & 12 \\
+    Pandemia (2020)                    & 4,31 & 0,25 & 11$^*$ \\
+    Pico inflacionário (2021--22)      & 6,01 & 0,93 & 15$^\dagger$ \\
+    Nova política Petrobras (2023--24) & 5,73 & 0,30 & 24 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Estatísticas do preço da gasolina por período macroeconômico.
+  $^*$Set/2020 ausente na fonte.
+  $^\dagger$15 de 24 meses disponíveis; jul--dez/2021 e set--nov/2022 ausentes na fonte.}
+\end{table}
+
+Os quatro períodos apresentam médias claramente distintas, confirmando a H4.
+O pico inflacionário (2021--22) registrou média 40\% superior ao período
+pré-pandemia, com desvio-padrão quase dez vezes maior, indicando alta volatilidade.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Diferenças Regionais --- H3}
+
+\fig[0.75\textwidth]{fig_boxplot_regiao.png}{Boxplot do preço da gasolina por
+macrorregião brasileira (N, NE, CO, SE, S).}
+
+A H3 não foi testada quantitativamente por decisão de escopo. A literatura aponta
+os seguintes fatores como explicação para as diferenças regionais:
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Fator} & \textbf{Efeito esperado} \\
+    \midrule
+    ICMS (17\%--31\% conforme a UF)              & Principal --- define a base tributária \\
+    Distância das refinarias                     & Frete encarece regiões N e NE \\
+    Logística fluvial no Norte                   & Custo extra de distribuição \\
+    Concentração de mercado                      & Menos competição = margem maior \\
+    Proximidade de usinas de etanol (SP, GO, MT) & Pode reduzir o preço final \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fatores que explicam a variação regional do preço da gasolina}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Resposta às Hipóteses}
+
+\begin{table}[H]
+  \centering
+  \renewcommand{\arraystretch}{1.6}
+  \begin{tabular}{>{\bfseries}clll}
+    \toprule
+    \# & Hipótese & Resultado & Evidência \\
+    \midrule
+    H1 & Gasolina $\times$ Brent
+       & \textcolor{green!60!black}{Confirmada}
+       & $r=0{,}92$,\; $R^2=0{,}84$ \\
+    H2 & Gasolina $\times$ Câmbio
+       & \textcolor{green!60!black}{Confirmada}
+       & $r=0{,}41$,\; $R^2=0{,}17$ \\
+    H3 & Diferença regional
+       & Não medida (escopo)
+       & ICMS varia 17--31\% entre UFs \\
+    H4 & Eventos macro alteram patamar
+       & \textcolor{green!60!black}{Confirmada}
+       & Médias distintas entre os 4 períodos \\
+    H5 & Câmbio pesa mais que Brent
+       & \textcolor{red!70!black}{Não confirmada}
+       & $R^2_{\text{câmbio}}=0{,}17$ $<$ $R^2_{\text{Brent}}=0{,}72$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Síntese das hipóteses e resultados}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusão}
+
+Este trabalho investigou os principais determinantes do preço da gasolina no
+Brasil entre 2019 e 2024. Os resultados mostram que:
+
+\begin{itemize}
+  \item O preço acumulou alta de \textbf{42,2\%} no período, saindo de
+        R\$\,4,32/L em janeiro de 2019 para R\$\,6,14/L em dezembro de 2024,
+        com pico de R\$\,7,29/L em maio de 2022;
+  \item O \textbf{Brent em reais} é o melhor preditor individual,
+        com $R^2 = 0{,}84$ --- explica 84\% da variação do preço ao consumidor;
+  \item O \textbf{Brent em dólares} sozinho ($R^2 = 0{,}72$) supera o
+        \textbf{câmbio} sozinho ($R^2 = 0{,}17$), refutando a H5;
+  \item Os patamares de preço são \textbf{estatisticamente distintos} entre
+        os quatro períodos macroeconômicos (H4 confirmada), com o pico
+        inflacionário de 2021--22 registrando média 40\% acima do pré-pandemia;
+  \item As \textbf{diferenças regionais} ficam como trabalho futuro --- o
+        mapa de ICMS por UF (17--31\%) indica que a tributação é o principal
+        vetor da variação entre regiões (H3).
+\end{itemize}
+
+Em síntese, a variação do preço da gasolina ao consumidor é explicada
+principalmente pela combinação da cotação internacional do petróleo com a taxa de
+câmbio --- ambas variáveis externas ao controle doméstico ---, com choques
+adicionais provocados por eventos macroeconômicos de grande escala.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section*{Referências}
+\addcontentsline{toc}{section}{Referências}
+
+\begin{itemize}
+  \item \textbf{ANP} --- Agência Nacional do Petróleo, Gás Natural e Biocombustíveis.
+        \textit{Série histórica de preços de combustíveis.}
+        Disponível em: \url{https://www.gov.br/anp}
+
+  \item \textbf{IPEAData} --- Instituto de Pesquisa Econômica Aplicada.
+        \textit{Série EIA366\_PBRENT366 --- Petróleo Brent (EIA).}
+        Disponível em: \url{http://www.ipeadata.gov.br}
+
+  \item \textbf{Banco Central do Brasil} --- \textit{API SGS série 1 --- Taxa de
+        câmbio PTAX venda.}
+        Disponível em: \url{https://www.bcb.gov.br}
+
+  \item \textbf{Petrobras} --- \textit{Composição do preço da gasolina.}
+        Disponível em: \url{https://www.petrobras.com.br}
+
+  \item \textbf{Confaz / COTEPE} --- \textit{Tabela de alíquotas de ICMS por UF.}
+        Disponível em: \url{https://www.confaz.fazenda.gov.br}
+\end{itemize}
+
+\end{document}
