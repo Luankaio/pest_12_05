@@ -1,0 +1,89 @@
+===========================================================
+  TRABALHO FINAL N1 — PROBABILIDADE E ESTATÍSTICA
+  IFCE Fortaleza | Prof. Valberto Feitosa
+  Equipe: Luan Kaio, Gustavo Herculano, Ryan Alencar
+===========================================================
+
+Tema: Fatores que Influenciam o Aumento do Preço da Gasolina
+      no Brasil (2019–2024)
+
+-----------------------------------------------------------
+O QUE TEM NESSA PASTA
+-----------------------------------------------------------
+
+analise_gasolina.ipynb
+  Notebook Python com toda a análise estatística do trabalho.
+  É aqui que os dados são baixados (ANP, Banco Central, IPEAData),
+  limpos, consolidados e transformados em gráficos e tabelas.
+  Demora uns 30–60 min pra rodar do zero por causa dos downloads.
+  Roda com: jupyter notebook analise_gasolina.ipynb
+
+compile.sh
+  Script que gera o slides.pdf a partir dos arquivos LaTeX.
+  Só precisa rodar uma vez (ou de novo se editar o .tex).
+  Uso: ./compile.sh
+  Precisa ter pdflatex instalado (sudo apt install texlive-latex-extra
+  texlive-lang-portuguese texlive-fonts-recommended).
+
+slides.pdf
+  O relatório final em PDF, pronto pra entregar.
+  Formato A4, estilo artigo acadêmico, com todos os gráficos e
+  valores já preenchidos.
+
+pasta latex/
+  Contém tudo que o LaTeX precisa pra montar o PDF:
+    slides.tex          — o documento LaTeX (não mexer sem saber o que faz)
+    logo_ifce.png       — logo do IFCE que aparece na capa
+    fig_*.png           — os 12 gráficos gerados pelo notebook
+    dados_consolidados.csv — base de dados final já consolidada
+
+esqueleto_apresentacao.md
+  Roteiro completo dos 18 slides com o script de fala pra cada um.
+  Útil pra ensaiar a apresentação e saber o que falar em cada gráfico.
+  Lê isso antes de apresentar.
+
+guia_estudo_pdf.txt
+  Guia pra entender o PDF e responder perguntas do professor.
+  Explica o sentido de cada seção, por que cada técnica estatística
+  foi usada e o que os resultados permitem concluir.
+  Lê isso antes da apresentação pra não travar nas perguntas.
+
+plano_trabalho.md
+  Documento de planejamento com as fontes de dados, hipóteses
+  detalhadas e decisões de escopo. Mais técnico, serve de referência.
+
+-----------------------------------------------------------
+COMO GERAR O PDF DO ZERO
+-----------------------------------------------------------
+
+1. Instalar dependências Python (só na primeira vez):
+   python -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+
+2. Rodar o notebook (gera os gráficos e o CSV):
+   jupyter notebook analise_gasolina.ipynb
+   (executar todas as células em ordem)
+
+3. Compilar o PDF:
+   ./compile.sh
+
+O slides.pdf aparece na raiz da pasta.
+
+-----------------------------------------------------------
+RESUMO DOS RESULTADOS (pra não precisar abrir o PDF)
+-----------------------------------------------------------
+
+- Preço da gasolina subiu +42,2% entre jan/2019 e dez/2024
+  (de R$4,32/L para R$6,14/L, com pico de R$7,29/L em mai/2022)
+
+- Brent em reais explica 84% da variação do preço (R²=0,84)
+- Câmbio sozinho explica só 17% (R²=0,17)
+- Conclusão: o preço é ditado pelo petróleo cotado em dólar,
+  não pelo câmbio ou pela Petrobras sozinhos
+
+- H1 (Brent): confirmada | H2 (câmbio): confirmada
+- H3 (regiões): não medida | H4 (eventos macro): confirmada
+- H5 (câmbio > Brent): NÃO confirmada — Brent tem mais peso
+
+===========================================================
